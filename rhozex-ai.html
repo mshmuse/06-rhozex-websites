@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>RHOZEX AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #07090d;
+        --bg-soft: #0b0f16;
+        --panel: rgba(18, 24, 36, 0.72);
+        --panel-solid: #101623;
+        --panel-border: rgba(120, 160, 220, 0.16);
+        --text: #eef2f8;
+        --muted: #9aa7ba;
+        --faint: #6b788e;
+        --gold: #f0b90b;
+        --gold-soft: rgba(240, 185, 11, 0.14);
+        --cyan: #22d3ee;
+        --cyan-soft: rgba(34, 211, 238, 0.12);
+        --green: #2ebd85;
+        --green-soft: rgba(46, 189, 133, 0.14);
+        --red: #f6465d;
+        --red-soft: rgba(246, 70, 93, 0.12);
+        --bubble-user: #1d2a44;
+        --bubble-ai: rgba(255, 255, 255, 0.045);
+        --input-bg: rgba(255, 255, 255, 0.05);
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        --glow-gold: 0 0 24px rgba(240, 185, 11, 0.35);
+        --glow-cyan: 0 0 24px rgba(34, 211, 238, 0.3);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+        overflow-x: hidden;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+      a { color: inherit; }
+
+      /* Blurred neon backdrop */
+      .bg-fx { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--bg); }
+      .bg-fx::before {
+        content: ""; position: absolute; inset: 0;
+        background-image:
+          linear-gradient(rgba(120,160,220,0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(120,160,220,0.05) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%);
+        -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%);
+      }
+      .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.5; }
+      .orb-a { width: 480px; height: 480px; background: #f0b90b; top: -220px; left: -120px; opacity: 0.22; }
+      .orb-b { width: 520px; height: 520px; background: #0e7490; top: -160px; right: -180px; opacity: 0.4; }
+      .orb-c { width: 420px; height: 420px; background: #14532d; bottom: -240px; left: 38%; opacity: 0.35; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px 64px; }
+
+      /* Header */
+      header { padding: 44px 0 8px; text-align: left; }
+      .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      .brand-mark {
+        width: 52px; height: 52px; border-radius: 14px; flex: none;
+        display: grid; place-items: center;
+        background: linear-gradient(145deg, #f7cd45, #f0b90b 55%, #c78f04);
+        color: #14100a; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 1.35rem;
+        box-shadow: var(--glow-gold);
+      }
+      h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+      h1 .ai { color: var(--gold); }
+      .tagline { margin: 10px 0 0; font-size: clamp(1rem, 2.6vw, 1.2rem); color: var(--muted); font-weight: 600; }
+      .tagline strong { color: var(--text); }
+      .live-dot { display: inline-flex; align-items: center; gap: 7px; font-family: "JetBrains Mono", monospace; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--green); text-transform: uppercase; }
+      .live-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+      @media (prefers-reduced-motion: reduce) { .live-dot::before { animation: none; } html { scroll-behavior: auto; } }
+
+      /* Sections */
+      section { margin-top: 40px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+      .sec-num { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; font-weight: 700; color: var(--gold); letter-spacing: 0.1em; }
+      h2 { margin: 0; font-size: clamp(1.35rem, 3.4vw, 1.8rem); font-weight: 800; letter-spacing: -0.01em; }
+      .sec-sub { margin: 2px 0 18px; color: var(--muted); font-size: 0.95rem; max-width: 640px; }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 20px;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: var(--shadow);
+      }
+
+      /* Chat */
+      .chat-panel { padding: 18px; }
+      .provider-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+      .ptab {
+        border: 1px solid var(--panel-border); background: var(--input-bg); color: var(--muted);
+        border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+        transition: border-color .2s, color .2s, box-shadow .2s, background .2s;
+      }
+      .ptab:hover { color: var(--text); border-color: var(--cyan); }
+      .ptab.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); box-shadow: var(--glow-gold); }
+      .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+      @media (max-width: 640px) { .controls { grid-template-columns: 1fr; } }
+      .field label { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+      .field input, .field select, .field textarea {
+        width: 100%; font: inherit; font-size: 0.95rem; color: var(--text);
+        background: var(--input-bg); border: 1px solid var(--panel-border); border-radius: 12px; padding: 9px 12px;
+      }
+      .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
+      .key-row { display: flex; gap: 8px; }
+      .key-row input { flex: 1; min-width: 0; font-family: "JetBrains Mono", monospace; font-size: 0.85rem; }
+      .icon-btn {
+        flex: none; border: 1px solid var(--panel-border); background: var(--input-bg); color: var(--muted);
+        border-radius: 12px; padding: 0 14px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      }
+      .icon-btn:hover { color: var(--text); border-color: var(--cyan); }
+      .key-links { margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+      .key-links a { color: var(--cyan); font-weight: 700; text-decoration: none; }
+      .key-links a:hover { text-decoration: underline; }
+      .key-status { font-size: 0.82rem; margin-top: 6px; min-height: 1.2em; }
+      .key-status.ok { color: var(--green); }
+      .key-status.bad { color: var(--red); }
+
+      details.settings { margin-top: 14px; border-top: 1px dashed var(--panel-border); padding-top: 12px; }
+      details.settings summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--muted); padding: 4px 0; }
+      details.settings summary:hover { color: var(--text); }
+      details.settings textarea { min-height: 130px; resize: vertical; margin-top: 10px; }
+      .settings-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .btn {
+        border: 1px solid var(--panel-border); background: var(--input-bg); color: var(--text);
+        border-radius: 12px; padding: 8px 16px; font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      }
+      .btn:hover { border-color: var(--cyan); }
+      .btn.gold { background: var(--gold); border-color: var(--gold); color: #171204; }
+      .btn.gold:hover { box-shadow: var(--glow-gold); }
+
+      .chat-log {
+        margin-top: 16px; height: 380px; overflow-y: auto; padding: 16px;
+        background: var(--bg-soft); border: 1px solid var(--panel-border); border-radius: 16px;
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      @media (max-width: 640px) { .chat-log { height: 320px; } }
+      .msg { max-width: 86%; padding: 11px 15px; border-radius: 16px; font-size: 0.95rem; white-space: normal; overflow-wrap: break-word; }
+      .msg p { margin: 0 0 8px; } .msg p:last-child { margin-bottom: 0; }
+      .msg.user { align-self: flex-end; background: var(--bubble-user); border-bottom-right-radius: 5px; }
+      .msg.ai { align-self: flex-start; background: var(--bubble-ai); border: 1px solid var(--panel-border); border-bottom-left-radius: 5px; }
+      .msg.error { align-self: flex-start; background: var(--red-soft); border: 1px solid var(--red); color: var(--text); }
+      .msg .who { display: block; font-family: "JetBrains Mono", monospace; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; text-transform: uppercase; }
+      .msg.user .who { color: var(--cyan); }
+      .empty-note { margin: auto; text-align: center; color: var(--faint); font-size: 0.92rem; max-width: 340px; }
+      .typing { display: inline-flex; gap: 5px; padding: 4px 2px; }
+      .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+      .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+      @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .typing span { animation: none; opacity: .6; } }
+
+      .composer { display: flex; gap: 10px; margin-top: 12px; align-items: flex-end; }
+      .composer textarea {
+        flex: 1; min-width: 0; font: inherit; font-size: 0.98rem; color: var(--text); resize: none;
+        background: var(--input-bg); border: 1px solid var(--panel-border); border-radius: 14px; padding: 11px 14px; max-height: 130px;
+      }
+      .composer textarea:focus { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
+      .send-btn {
+        flex: none; background: var(--gold); border: 1px solid var(--gold); color: #171204;
+        border-radius: 14px; padding: 10px 22px; font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; min-height: 2.75rem;
+      }
+      .send-btn:hover:not(:disabled) { box-shadow: var(--glow-gold); }
+      .send-btn:disabled { opacity: .55; cursor: wait; }
+      .chat-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+      .chat-foot .hint { font-size: 0.8rem; color: var(--faint); }
+      .clear-btn { background: none; border: none; color: var(--faint); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; padding: 6px 8px; }
+      .clear-btn:hover { color: var(--red); }
+
+      /* Cards grid */
+      .search-row { margin-bottom: 16px; }
+      .search-row input {
+        width: 100%; font: inherit; font-size: 1rem; color: var(--text);
+        background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px; padding: 12px 16px;
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      }
+      .search-row input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+      .card {
+        display: flex; gap: 13px; align-items: flex-start; text-decoration: none;
+        background: var(--panel); border: 1px solid var(--panel-border); border-radius: 16px; padding: 16px;
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        transition: transform .18s, border-color .18s, box-shadow .18s;
+      }
+      .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--glow-gold); outline: none; }
+      .card .mono {
+        width: 44px; height: 44px; border-radius: 12px; flex: none; display: grid; place-items: center;
+        font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 1.05rem; color: #0b0f16;
+      }
+      .card h3 { margin: 0; font-size: 1.02rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .card p { margin: 3px 0 0; font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+      .card .open { margin-left: auto; flex: none; color: var(--faint); font-size: 1.05rem; line-height: 1; padding-top: 2px; }
+      .card:hover .open { color: var(--gold); }
+      .badge {
+        font-family: "JetBrains Mono", monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em;
+        background: var(--green-soft); color: var(--green); border: 1px solid var(--green);
+        padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
+      }
+      .no-results { display: none; color: var(--muted); text-align: center; padding: 26px 10px; font-size: 0.95rem; }
+
+      /* API section */
+      .api-card { display: flex; flex-direction: column; gap: 6px; }
+      .api-card .btn { align-self: flex-start; margin-top: 8px; text-decoration: none; display: inline-block; }
+      .api-meta { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; color: var(--cyan); }
+
+      footer { margin-top: 48px; border-top: 1px solid var(--panel-border); padding-top: 20px; color: var(--faint); font-size: 0.85rem; max-width: 720px; }
+      footer strong { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="bg-fx" aria-hidden="true">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="orb orb-c"></div>
+    </div>
+
+    <div class="wrap">
+      <header>
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">R</div>
+          <div>
+            <h1>RHOZEX <span class="ai">AI</span></h1>
+            <span class="live-dot">Free AI Hub</span>
+          </div>
+        </div>
+        <p class="tagline"><strong>Duniya ke free AI — ek page par.</strong> Neeche apna assistant chalao, ya kisi bhi AI ki card par click karo — wo naye tab mein khul jayegi.</p>
+      </header>
+
+      <!-- SECTION 1: built-in chat -->
+      <section aria-labelledby="sec1">
+        <div class="sec-head"><span class="sec-num">01</span><h2 id="sec1">Mera apna assistant</h2></div>
+        <p class="sec-sub">Ye chat isi page ke andar chalti hai. Apni <strong>free API key</strong> lagao — key sirf tumhare apne device par rehti hai, kahin aur nahi jati.</p>
+
+        <div class="panel chat-panel">
+          <div class="provider-tabs" role="tablist" aria-label="AI provider">
+            <button type="button" class="ptab active" id="tab-gemini" data-provider="gemini">Google Gemini</button>
+            <button type="button" class="ptab" id="tab-groq" data-provider="groq">Groq (tez)</button>
+          </div>
+
+          <div class="controls">
+            <div class="field">
+              <label for="modelSelect">Model</label>
+              <select id="modelSelect"></select>
+            </div>
+            <div class="field">
+              <label for="apiKey">API key (free)</label>
+              <div class="key-row">
+                <input type="password" id="apiKey" placeholder="Apni free API key yahan paste karo" autocomplete="off" spellcheck="false" />
+                <button type="button" class="icon-btn" id="toggleKey" aria-label="Key dikhao ya chhupao">Show</button>
+              </div>
+              <div class="key-status" id="keyStatus"></div>
+              <p class="key-links">Key nahi hai? Free banao: <a id="keyLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio — free key banao ↗</a></p>
+            </div>
+          </div>
+
+          <details class="settings">
+            <summary>Assistant ki hidayat (system prompt) — badal sakte ho</summary>
+            <div class="field">
+              <textarea id="sysPrompt" aria-label="System prompt"></textarea>
+            </div>
+            <div class="settings-actions">
+              <button type="button" class="btn gold" id="savePrompt">Save karo</button>
+              <button type="button" class="btn" id="resetPrompt">Default wapas lao</button>
+            </div>
+          </details>
+
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+          <form class="composer" id="composer">
+            <textarea id="chatInput" rows="1" placeholder="Apna sawal likho… (Enter = bhejo)" aria-label="Message likho"></textarea>
+            <button type="submit" class="send-btn" id="sendBtn">Bhejo</button>
+          </form>
+          <div class="chat-foot">
+            <span class="hint">Chat sirf is device par save hoti hai.</span>
+            <button type="button" class="clear-btn" id="clearChat">Chat saaf karo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: free AI websites -->
+      <section aria-labelledby="sec2">
+        <div class="sec-head"><span class="sec-num">02</span><h2 id="sec2">Free AI websites</h2></div>
+        <p class="sec-sub">Har AI ki apni alag card hai. Card par click karo — wo AI <strong>naye tab</strong> mein khul jayegi, bilkul kisi website ke link ki tarah. Login wahan apne account se hoga.</p>
+
+        <div class="search-row">
+          <input type="search" id="aiSearch" placeholder="AI dhoondo… naam likho (masalan: DeepSeek)" aria-label="AI search karo" />
+        </div>
+
+        <div class="grid" id="aiGrid"></div>
+        <p class="no-results" id="noResults">Is naam ka koi AI nahi mila. Kuch aur likh kar dekho.</p>
+      </section>
+
+      <!-- SECTION 3: free APIs -->
+      <section aria-labelledby="sec3">
+        <div class="sec-head"><span class="sec-num">03</span><h2 id="sec3">Free API wale</h2></div>
+        <p class="sec-sub">Apne page ya app mein AI lagana ho to ye free API keys kaam aati hain — upar wale assistant mein bhi yahi keys chalti hain.</p>
+
+        <div class="grid">
+          <div class="card api-card">
+            <h3>Google Gemini API <span class="badge">Free</span></h3>
+            <span class="api-meta">~500–1,500 requests / din</span>
+            <p>Free key, roz ki achi limit (model par depend karta hai). Images bhi samajhta hai.</p>
+            <a class="btn gold" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Key banao ↗</a>
+          </div>
+          <div class="card api-card">
+            <h3>Groq <span class="badge">Free</span></h3>
+            <span class="api-meta">1,000 requests / din</span>
+            <p>Sab se tez jawab. OpenAI ke open models (gpt-oss) aur Qwen free milte hain.</p>
+            <a class="btn gold" href="https://console.groq.com/keys" target="_blank" rel="noopener">Key banao ↗</a>
+          </div>
+          <div class="card api-card">
+            <h3>OpenRouter <span class="badge">Free</span></h3>
+            <span class="api-meta">Free models available</span>
+            <p>Ek hi key se kai models try karo — kuch models bilkul free hain.</p>
+            <a class="btn gold" href="https://openrouter.ai" target="_blank" rel="noopener">Key banao ↗</a>
+          </div>
+          <div class="card api-card">
+            <h3>Cerebras <span class="badge">Free</span></h3>
+            <span class="api-meta">Free tier</span>
+            <p>Bohat tez inference, free tier ke saath shuru karo.</p>
+            <a class="btn gold" href="https://cloud.cerebras.ai" target="_blank" rel="noopener">Key banao ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: design resources -->
+      <section aria-labelledby="sec4">
+        <div class="sec-head"><span class="sec-num">04</span><h2 id="sec4">Design Resources (Free)</h2></div>
+        <p class="sec-sub">Website aur page design ke liye free inspiration aur ready-made prompts. Card par click karo — site <strong>naye tab</strong> mein khul jayegi.</p>
+
+        <div class="grid">
+          <a class="card" href="https://motionsites.ai" target="_blank" rel="noopener">
+            <span class="mono" style="background:#f472b6">M</span>
+            <span>
+              <h3>MotionSites <span class="badge">Free</span></h3>
+              <p>800+ website prompts aur motion sections, copy-paste karke page banao</p>
+            </span>
+            <span class="open" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://land-book.com" target="_blank" rel="noopener">
+            <span class="mono" style="background:#38bdf8">L</span>
+            <span>
+              <h3>Land-book <span class="badge">Free</span></h3>
+              <p>Best landing pages ki inspiration gallery</p>
+            </span>
+            <span class="open" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://recent.design" target="_blank" rel="noopener">
+            <span class="mono" style="background:#a78bfa">R</span>
+            <span>
+              <h3>Recent <span class="badge">Free</span></h3>
+              <p>Web design inspiration ki cool gallery</p>
+            </span>
+            <span class="open" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://landdding.com" target="_blank" rel="noopener">
+            <span class="mono" style="background:#2ebd85">L</span>
+            <span>
+              <h3>Landdding <span class="badge">Free</span></h3>
+              <p>Top-notch landing page designs</p>
+            </span>
+            <span class="open" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://fontinlogo.com" target="_blank" rel="noopener">
+            <span class="mono" style="background:#fbbc04">F</span>
+            <span>
+              <h3>Font in Logo <span class="badge">Free</span></h3>
+              <p>Brands ke logos mein kaunsa font hai</p>
+            </span>
+            <span class="open" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://godly.website" target="_blank" rel="noopener">
+            <span class="mono" style="background:#e05252">G</span>
+            <span>
+              <h3>Godly <span class="badge">Free</span></h3>
+              <p>Award-winning websites ki gallery</p>
+            </span>
+            <span class="open" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://60fps.design" target="_blank" rel="noopener">
+            <span class="mono" style="background:#22d3ee">6</span>
+            <span>
+              <h3>60fps <span class="badge">Free</span></h3>
+              <p>Mobile UI animations ki gallery</p>
+            </span>
+            <span class="open" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <footer>
+        <p><strong>Note:</strong> Ye sab AI apni apni company ke hain — click karne par un ki apni website khulti hai, login wahan hota hai. Free limits har AI ki apni hoti hain aur badal sakti hain.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DEFAULT_PROMPT = "You are RHOZEX AI, the personal AI assistant of Muhammad Sohaib Haider (call him Sohaib). He is a creator running the RHOZEX brand with YouTube channels @rhozex (AI tools), @rhozexgaming, @rhozexedit (editing), @anflexamv and Aniqor AMV (anime/AMV), @rhozexfunlab (funny), @mshearning (earning/trading), plus Instagram. He is a Virtual University student. Reply in Roman Urdu (Urdu in Latin script) by default; if he writes in English or Hindi, match his language and script. Be direct and friendly, no fluff. Keep answers short unless he asks for detail. Help with video ideas, hooks, titles, scripts, captions, editing steps, and study explanations. Never invent facts, prices, dates or links; if unsure, say so. If a request is unclear, ask one short question.";
+
+        var PROVIDERS = {
+          gemini: {
+            label: "Google Gemini",
+            models: [
+              { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash (tez + smart)" },
+              { id: "gemini-2.5-flash-lite", name: "Gemini 2.5 Flash-Lite (sab se tez)" }
+            ],
+            keyUrl: "https://aistudio.google.com/apikey",
+            keyLabel: "Google AI Studio — free key banao ↗",
+            keyStore: "rhozexai_key_gemini",
+            modelStore: "rhozexai_model_gemini"
+          },
+          groq: {
+            label: "Groq",
+            models: [
+              { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (OpenAI open model)" },
+              { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (tez)" },
+              { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B" }
+            ],
+            keyUrl: "https://console.groq.com/keys",
+            keyLabel: "Groq Console — free key banao ↗",
+            keyStore: "rhozexai_key_groq",
+            modelStore: "rhozexai_model_groq"
+          }
+        };
+
+        var LS = {
+          get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+          set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+          del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+        };
+
+        var provider = LS.get("rhozexai_provider", "gemini");
+        if (!PROVIDERS[provider]) provider = "gemini";
+        var history = [];
+        try { history = JSON.parse(LS.get("rhozexai_history", "[]")) || []; } catch (e) { history = []; }
+        if (!Array.isArray(history)) history = [];
+
+        var els = {
+          tabs: document.querySelectorAll(".ptab"),
+          model: document.getElementById("modelSelect"),
+          key: document.getElementById("apiKey"),
+          toggleKey: document.getElementById("toggleKey"),
+          keyStatus: document.getElementById("keyStatus"),
+          keyLink: document.getElementById("keyLink"),
+          sysPrompt: document.getElementById("sysPrompt"),
+          log: document.getElementById("chatLog"),
+          form: document.getElementById("composer"),
+          input: document.getElementById("chatInput"),
+          send: document.getElementById("sendBtn"),
+          clear: document.getElementById("clearChat")
+        };
+
+        els.sysPrompt.value = LS.get("rhozexai_sysprompt", DEFAULT_PROMPT);
+
+        function currentPrompt() {
+          return LS.get("rhozexai_sysprompt", DEFAULT_PROMPT);
+        }
+
+        function escapeHtml(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        function renderText(s) {
+          var html = escapeHtml(s);
+          html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+          return html.split(/\n\s*\n/).map(function (para) {
+            return "<p>" + para.replace(/\n/g, "<br>") + "</p>";
+          }).join("");
+        }
+
+        function addMessage(role, text, isError) {
+          var div = document.createElement("div");
+          div.className = "msg " + (isError ? "error" : role === "user" ? "user" : "ai");
+          var who = document.createElement("span");
+          who.className = "who";
+          who.textContent = isError ? "Masla" : role === "user" ? "Tum" : "RHOZEX AI";
+          div.appendChild(who);
+          var body = document.createElement("div");
+          body.innerHTML = renderText(text);
+          div.appendChild(body);
+          els.log.appendChild(div);
+          els.log.scrollTop = els.log.scrollHeight;
+          return div;
+        }
+
+        function renderHistory() {
+          els.log.innerHTML = "";
+          if (!history.length) {
+            var note = document.createElement("div");
+            note.className = "empty-note";
+            note.textContent = "Salam Sohaib! Pehle upar apni free API key lagao, phir yahan sawal likho — main Roman Urdu mein jawab dunga.";
+            els.log.appendChild(note);
+            return;
+          }
+          history.forEach(function (m) { addMessage(m.role, m.text, false); });
+        }
+
+        function saveHistory() {
+          LS.set("rhozexai_history", JSON.stringify(history.slice(-100)));
+        }
+
+        function applyProvider() {
+          var p = PROVIDERS[provider];
+          els.tabs.forEach(function (t) {
+            t.classList.toggle("active", t.getAttribute("data-provider") === provider);
+          });
+          els.model.innerHTML = "";
+          p.models.forEach(function (m) {
+            var opt = document.createElement("option");
+            opt.value = m.id; opt.textContent = m.name;
+            els.model.appendChild(opt);
+          });
+          var savedModel = LS.get(p.modelStore, p.models[0].id);
+          var has = p.models.some(function (m) { return m.id === savedModel; });
+          els.model.value = has ? savedModel : p.models[0].id;
+          els.key.value = LS.get(p.keyStore, "");
+          els.keyLink.href = p.keyUrl;
+          els.keyLink.textContent = p.keyLabel;
+          updateKeyStatus();
+        }
+
+        function updateKeyStatus() {
+          var v = els.key.value.trim();
+          if (v) {
+            els.keyStatus.textContent = "Key is device par save hai ✓";
+            els.keyStatus.className = "key-status ok";
+          } else {
+            els.keyStatus.textContent = "Abhi koi key nahi lagi — pehle free key banao aur yahan paste karo.";
+            els.keyStatus.className = "key-status";
+          }
+        }
+
+        els.tabs.forEach(function (t) {
+          t.addEventListener("click", function () {
+            provider = t.getAttribute("data-provider");
+            LS.set("rhozexai_provider", provider);
+            applyProvider();
+          });
+        });
+        els.model.addEventListener("change", function () {
+          LS.set(PROVIDERS[provider].modelStore, els.model.value);
+        });
+        els.key.addEventListener("input", function () {
+          LS.set(PROVIDERS[provider].keyStore, els.key.value.trim());
+          updateKeyStatus();
+        });
+        els.toggleKey.addEventListener("click", function () {
+          var show = els.key.type === "password";
+          els.key.type = show ? "text" : "password";
+          els.toggleKey.textContent = show ? "Hide" : "Show";
+        });
+
+        document.getElementById("savePrompt").addEventListener("click", function () {
+          LS.set("rhozexai_sysprompt", els.sysPrompt.value.trim() || DEFAULT_PROMPT);
+          els.keyStatus.textContent = "Hidayat save ho gayi ✓";
+          els.keyStatus.className = "key-status ok";
+        });
+        document.getElementById("resetPrompt").addEventListener("click", function () {
+          els.sysPrompt.value = DEFAULT_PROMPT;
+          LS.set("rhozexai_sysprompt", DEFAULT_PROMPT);
+        });
+
+        els.clear.addEventListener("click", function () {
+          history = [];
+          saveHistory();
+          renderHistory();
+        });
+
+        els.input.addEventListener("input", function () {
+          els.input.style.height = "auto";
+          els.input.style.height = Math.min(els.input.scrollHeight, 130) + "px";
+        });
+        els.input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            els.form.requestSubmit();
+          }
+        });
+
+        function friendlyError(status, providerLabel) {
+          if (status === 429) return "Aaj ki free limit khatam — kal reset hogi. Thoda intezar karo ya doosra provider try karo.";
+          if (status === 400 || status === 401 || status === 403) return "API key ghalat lag rahi hai — key dobara check karo, ya nayi free key bana kar lagao. (" + providerLabel + ")";
+          if (status === 404) return "Ye model ab available nahi — upar se doosra model select karke try karo.";
+          return "Kuch masla ho gaya (error " + status + "). Thodi der baad dobara try karo.";
+        }
+
+        function callGemini(key, model, prompt) {
+          var contents = history.map(function (m) {
+            return { role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] };
+          });
+          return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: prompt }] },
+              contents: contents
+            })
+          }).then(function (res) {
+            if (!res.ok) throw { status: res.status };
+            return res.json();
+          }).then(function (data) {
+            var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+            var text = parts ? parts.map(function (p) { return p.text || ""; }).join("") : "";
+            if (!text) throw { status: 0, empty: true };
+            return text;
+          });
+        }
+
+        function callGroq(key, model, prompt) {
+          var messages = [{ role: "system", content: prompt }].concat(history.map(function (m) {
+            return { role: m.role === "user" ? "user" : "assistant", content: m.text };
+          }));
+          return fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+            body: JSON.stringify({ model: model, messages: messages })
+          }).then(function (res) {
+            if (!res.ok) throw { status: res.status };
+            return res.json();
+          }).then(function (data) {
+            var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+            if (!text) throw { status: 0, empty: true };
+            return text;
+          });
+        }
+
+        var sending = false;
+        els.form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (sending) return;
+          var text = els.input.value.trim();
+          if (!text) return;
+          var key = els.key.value.trim();
+          if (!key) {
+            addMessage("ai", "Pehle apni free API key lagao — upar wale box mein key paste karo. Key nahi hai to neeche diye link se free banao (2 minute lagte hain).", true);
+            els.key.focus();
+            return;
+          }
+          var empty = els.log.querySelector(".empty-note");
+          if (empty) empty.remove();
+
+          history.push({ role: "user", text: text });
+          saveHistory();
+          addMessage("user", text, false);
+          els.input.value = "";
+          els.input.style.height = "auto";
+
+          var typingDiv = document.createElement("div");
+          typingDiv.className = "msg ai";
+          typingDiv.innerHTML = '<span class="who">RHOZEX AI</span><span class="typing"><span></span><span></span><span></span></span>';
+          els.log.appendChild(typingDiv);
+          els.log.scrollTop = els.log.scrollHeight;
+
+          sending = true;
+          els.send.disabled = true;
+          els.send.textContent = "…";
+
+          var model = els.model.value;
+          var promise = provider === "gemini" ? callGemini(key, model, currentPrompt()) : callGroq(key, model, currentPrompt());
+          promise.then(function (reply) {
+            typingDiv.remove();
+            history.push({ role: "model", text: reply });
+            saveHistory();
+            addMessage("model", reply, false);
+          }).catch(function (err) {
+            typingDiv.remove();
+            var msg;
+            if (err && err.empty) msg = "AI ne khaali jawab diya — sawal thoda badal kar dobara try karo.";
+            else if (err && err.status) msg = friendlyError(err.status, PROVIDERS[provider].label);
+            else msg = "Internet ka masla lag raha hai — connection check karke dobara try karo.";
+            addMessage("ai", msg, true);
+          }).then(function () {
+            sending = false;
+            els.send.disabled = false;
+            els.send.textContent = "Bhejo";
+            els.input.focus();
+          });
+        });
+
+        applyProvider();
+        renderHistory();
+
+        /* ---------- Section 2: AI cards ---------- */
+        var AIS = [
+          { name: "ChatGPT", url: "https://chatgpt.com", desc: "Sab se mashhoor AI chat (free plan)", color: "#74aa9c", letter: "C" },
+          { name: "Claude", url: "https://claude.ai", desc: "Likhne aur code mein best (free plan)", color: "#d97757", letter: "C" },
+          { name: "Gemini", url: "https://gemini.google.com", desc: "Google ka AI, images bhi samajhta hai", color: "#4796e3", letter: "G" },
+          { name: "Grok", url: "https://grok.com", desc: "xAI ka AI, tez aur mazaydar", color: "#e7e7e7", letter: "G" },
+          { name: "DeepSeek", url: "https://chat.deepseek.com", desc: "Free aur powerful, reasoning strong", color: "#4d6bfe", letter: "D" },
+          { name: "Kimi", url: "https://www.kimi.com", desc: "Lambi files/documents parhne mein best", color: "#a78bfa", letter: "K" },
+          { name: "Qwen", url: "https://chat.qwen.ai", desc: "Alibaba ka free AI", color: "#8b5cf6", letter: "Q" },
+          { name: "Perplexity", url: "https://www.perplexity.ai", desc: "Search ke saath jawab, sources ke saath", color: "#20808d", letter: "P" },
+          { name: "Copilot", url: "https://copilot.microsoft.com", desc: "Microsoft ka AI", color: "#38bdf8", letter: "C" },
+          { name: "Meta AI", url: "https://www.meta.ai", desc: "Meta (Facebook/WhatsApp) ka AI", color: "#0082fb", letter: "M" },
+          { name: "Mistral Le Chat", url: "https://chat.mistral.ai", desc: "Europe ka tez AI", color: "#ff7000", letter: "M" },
+          { name: "NotebookLM", url: "https://notebooklm.google.com", desc: "Apni files se sawal-jawab aur podcast", color: "#fbbc04", letter: "N" },
+          { name: "Poe", url: "https://poe.com", desc: "Ek jagah kai AI models", color: "#e05252", letter: "P" },
+          { name: "HuggingChat", url: "https://huggingface.co/chat", desc: "Open-source models free", color: "#ffd21e", letter: "H" },
+          { name: "Duck AI", url: "https://duck.ai", desc: "Private AI chat, account nahi chahiye", color: "#de5833", letter: "D" },
+          { name: "Arena", url: "https://lmarena.ai", desc: "Do AI ko aamne-saamne compare karo", color: "#2ebd85", letter: "A" },
+          { name: "Muse", url: "https://muse.ai", desc: "Tumhara apna Muse", color: "#f0b90b", letter: "M" }
+        ];
+
+        var grid = document.getElementById("aiGrid");
+        AIS.forEach(function (ai) {
+          var a = document.createElement("a");
+          a.className = "card";
+          a.href = ai.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.setAttribute("data-search", (ai.name + " " + ai.desc).toLowerCase());
+
+          var mono = document.createElement("span");
+          mono.className = "mono";
+          mono.style.background = ai.color;
+          mono.textContent = ai.letter;
+          a.appendChild(mono);
+
+          var mid = document.createElement("span");
+          var h = document.createElement("h3");
+          h.textContent = ai.name;
+          var badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = "Free";
+          h.appendChild(badge);
+          var p = document.createElement("p");
+          p.textContent = ai.desc;
+          mid.appendChild(h);
+          mid.appendChild(p);
+          a.appendChild(mid);
+
+          var open = document.createElement("span");
+          open.className = "open";
+          open.setAttribute("aria-hidden", "true");
+          open.textContent = "↗";
+          a.appendChild(open);
+
+          grid.appendChild(a);
+        });
+
+        var search = document.getElementById("aiSearch");
+        var noResults = document.getElementById("noResults");
+        search.addEventListener("input", function () {
+          var q = search.value.trim().toLowerCase();
+          var visible = 0;
+          grid.querySelectorAll(".card").forEach(function (card) {
+            var show = !q || card.getAttribute("data-search").indexOf(q) !== -1;
+            card.style.display = show ? "" : "none";
+            if (show) visible++;
+          });
+          noResults.style.display = visible ? "none" : "block";
+        });
+      })();
+    </script>
+  </body>
+</html>
