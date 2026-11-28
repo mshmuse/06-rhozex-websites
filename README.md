@@ -1,13 +1,13 @@
-# 06 — RHOZEX Websites (Websites ka code)
+# 06 — RHOZEX Websites
 
-RHOZEX brand ki websites ka code — har file ek mukammal single-file HTML page hai.
+The code of the RHOZEX brand websites — each file is a complete single-file HTML page.
 
-## Is repo mein kya hai
+## What is inside
 - `rhozex-index.html` — RHOZEX main website (live: https://rhozex.pages.dev)
 - `ur-sohaib-index.html` — UR SOHAIB Creator Hub (live: https://ur-sohaib.pages.dev)
-- `rhozex-ai.html` — RHOZEX AI page (free AI tools + apna chat assistant)
+- `rhozex-ai.html` — RHOZEX AI page (free AI tools + own chat assistant)
 - `rhozex-demo-landing.html` — premium motion demo landing page
 
 ## Note
-Live sites Cloudflare Pages par hain (free). Site update karni ho to naya export
-bana kar Pages par dobara deploy karna hota hai — addresses wahi rehte hain.
+The live sites run on Cloudflare Pages (free). To update a site, export a new
+build and deploy it again on Pages — the addresses stay the same.
